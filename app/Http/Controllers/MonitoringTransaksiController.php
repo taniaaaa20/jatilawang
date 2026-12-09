@@ -99,7 +99,7 @@ class MonitoringTransaksiController extends Controller
             }
         }
 
-        // Ringkasan transaksi
+        // Ringkasan seluruh transaksi
         $total_transaksi = $data_transaksi->count();
 
         $transaksi_aktif = $data_transaksi
@@ -114,12 +114,47 @@ class MonitoringTransaksiController extends Controller
             ->where('status_tampilan', 'Dikembalikan')
             ->count();
 
+        // Filter berdasarkan kartu yang dipilih
+        $filter = request()->query('filter', 'all');
+
+        $daftar_filter = ['all', 'aktif', 'terlambat', 'selesai'];
+
+        if (!in_array($filter, $daftar_filter)) {
+            $filter = 'all';
+        }
+
+        // Judul tabel berdasarkan filter
+        $judul_filter = [
+            'all' => 'Seluruh Transaksi',
+            'aktif' => 'Transaksi Aktif',
+            'terlambat' => 'Transaksi Terlambat',
+            'selesai' => 'Transaksi Selesai'
+        ];
+
+        // Menampilkan transaksi sesuai kartu
+        if ($filter === 'aktif') {
+            $data_transaksi = $data_transaksi
+                ->where('status_tampilan', 'Dipinjam');
+
+        } elseif ($filter === 'terlambat') {
+            $data_transaksi = $data_transaksi
+                ->where('status_tampilan', 'Terlambat');
+
+        } elseif ($filter === 'selesai') {
+            $data_transaksi = $data_transaksi
+                ->where('status_tampilan', 'Dikembalikan');
+        }
+
+        $data_transaksi = $data_transaksi->values();
+
         return view('pemilik.transaksi', compact(
             'data_transaksi',
             'total_transaksi',
             'transaksi_aktif',
             'transaksi_terlambat',
-            'transaksi_selesai'
+            'transaksi_selesai',
+            'filter',
+            'judul_filter'
         ));
     }
 
