@@ -137,7 +137,7 @@
     {{-- Data Customer --}}
     <a class="{{ request()->is('pemilik/customer*') ? 'active' : '' }}" href="{{ url('/pemilik/customer') }}">
         <i class="bi bi-people-fill"></i>
-        Data Customer
+        Data Pelanggan
     </a>
 
     {{-- Logout --}}

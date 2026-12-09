@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -22,7 +23,6 @@
             color: #212529;
         }
 
-        /* KONTEN UTAMA */
         .main {
             margin-left: 250px;
             min-height: 100vh;
@@ -35,7 +35,6 @@
             margin: 0;
         }
 
-        /* KARTU DATA BARANG */
         .barang-card {
             width: 100%;
             padding: 24px;
@@ -60,7 +59,6 @@
             font-weight: 700;
         }
 
-        /* TOMBOL TAMBAH */
         .btn-tambah {
             background: #16a34a;
             color: white;
@@ -70,6 +68,80 @@
         .btn-tambah:hover {
             background: #15803d;
             color: white;
+        }
+
+        /* NOTIFIKASI */
+        .custom-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px 18px;
+            margin-bottom: 18px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .custom-alert .alert-icon {
+            font-size: 20px;
+            margin-top: 1px;
+        }
+
+        .custom-alert .alert-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .custom-alert .alert-content strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .custom-alert .btn-tutup {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-size: 18px;
+            line-height: 1;
+            padding: 2px;
+            cursor: pointer;
+            opacity: .7;
+        }
+
+        .custom-alert .btn-tutup:hover {
+            opacity: 1;
+        }
+
+        .alert-success-custom {
+            background: #e8f5e9;
+            color: #28683a;
+            border-color: #c5e6ca;
+        }
+
+        .alert-danger-custom {
+            background: #fce8e8;
+            color: #922b2b;
+            border-color: #f3caca;
+        }
+
+        .alert-warning-custom {
+            background: #fff4d6;
+            color: #805600;
+            border-color: #f3dfaa;
+        }
+
+        .custom-alert ul {
+            padding-left: 18px;
+            margin: 6px 0 0;
+        }
+
+        .custom-alert li {
+            margin-bottom: 3px;
         }
 
         /* TABEL */
@@ -104,7 +176,6 @@
             min-width: 180px;
         }
 
-        /* GAMBAR BARANG */
         .gambar-barang {
             width: 80px;
             height: 65px;
@@ -154,7 +225,31 @@
             margin: 0;
         }
 
-        /* RESPONSIF */
+        /* MODAL HAPUS */
+        .modal-hapus-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 27px;
+        }
+
+        .btn-konfirmasi-hapus {
+            background: #dc2626;
+            color: white;
+            border: none;
+        }
+
+        .btn-konfirmasi-hapus:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 position: relative;
@@ -189,7 +284,7 @@
 
 <body>
 
-    {{-- SIDEBAR --}}
+    {{-- SIDEBAR PEGAWAI --}}
     @include('layouts.sidebar')
 
     {{-- KONTEN UTAMA --}}
@@ -211,36 +306,75 @@
 
                 {{-- PESAN BERHASIL --}}
                 @if (session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        {{ session('success') }}
+                    <div class="custom-alert alert-success-custom" role="alert">
+                        <i class="bi bi-check-circle-fill alert-icon"></i>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                        <div class="alert-content">
+                            <strong>Berhasil!</strong>
+                            {{ session('success') }}
+                        </div>
+
+                        <button type="button" class="btn-tutup"
+                            onclick="this.parentElement.remove()" aria-label="Tutup">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
                     </div>
                 @endif
 
                 {{-- PESAN GAGAL --}}
                 @if (session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                        {{ session('error') }}
+                    <div class="custom-alert alert-danger-custom" role="alert">
+                        <i class="bi bi-x-circle-fill alert-icon"></i>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                        <div class="alert-content">
+                            <strong>Gagal!</strong>
+                            {{ session('error') }}
+                        </div>
+
+                        <button type="button" class="btn-tutup"
+                            onclick="this.parentElement.remove()" aria-label="Tutup">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                @endif
+
+                {{-- PESAN PERINGATAN --}}
+                @if (session('warning'))
+                    <div class="custom-alert alert-warning-custom" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill alert-icon"></i>
+
+                        <div class="alert-content">
+                            <strong>Perhatian!</strong>
+                            {{ session('warning') }}
+                        </div>
+
+                        <button type="button" class="btn-tutup"
+                            onclick="this.parentElement.remove()" aria-label="Tutup">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
                     </div>
                 @endif
 
                 {{-- PESAN VALIDASI --}}
                 @if ($errors->any())
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <strong>Terjadi kesalahan:</strong>
+                    <div class="custom-alert alert-danger-custom" role="alert">
+                        <i class="bi bi-exclamation-circle-fill alert-icon"></i>
 
-                        <ul class="mb-0 mt-2">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                        <div class="alert-content">
+                            <strong>Terjadi Kesalahan!</strong>
+                            Periksa kembali data yang dimasukkan.
 
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                        <button type="button" class="btn-tutup"
+                            onclick="this.parentElement.remove()" aria-label="Tutup">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
                     </div>
                 @endif
 
@@ -265,6 +399,7 @@
                             @forelse ($data_barang as $barang)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
+
                                     <td>{{ $barang->id_barang }}</td>
 
                                     <td>
@@ -278,7 +413,9 @@
                                     </td>
 
                                     <td>{{ $barang->nama_barang }}</td>
+
                                     <td>{{ $barang->merk }}</td>
+
                                     <td>{{ $barang->kategori }}</td>
 
                                     <td>
@@ -289,27 +426,27 @@
 
                                     <td>
                                         <div class="aksi-wrapper">
+
                                             <a href="{{ route('barang.edit', $barang->id_barang) }}"
                                                 class="btn btn-sm btn-edit">
                                                 <i class="bi bi-pencil-square"></i>
                                                 Edit
                                             </a>
 
-                                            <form action="{{ route('barang.destroy', $barang->id_barang) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Yakin ingin menghapus barang {{ $barang->nama_barang }}?')">
+                                            <button type="button"
+                                                class="btn btn-sm btn-hapus"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalHapus"
+                                                data-url="{{ route('barang.destroy', $barang->id_barang) }}"
+                                                data-nama="{{ $barang->nama_barang }}">
+                                                <i class="bi bi-trash"></i>
+                                                Hapus
+                                            </button>
 
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit" class="btn btn-sm btn-hapus">
-                                                    <i class="bi bi-trash"></i>
-                                                    Hapus
-                                                </button>
-                                            </form>
                                         </div>
                                     </td>
                                 </tr>
+
                             @empty
                                 <tr>
                                     <td colspan="9" class="text-center py-4">
@@ -325,7 +462,61 @@
         </div>
     </main>
 
+    {{-- MODAL KONFIRMASI HAPUS --}}
+    <div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="modal-hapus-icon">
+                        <i class="bi bi-trash3-fill"></i>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">Hapus Data Barang?</h5>
+
+                    <p class="text-muted small mb-4">
+                        Apakah kamu yakin ingin menghapus barang
+                        <strong id="namaBarangHapus"></strong>?
+                        Data yang sudah dihapus tidak dapat dikembalikan.
+                    </p>
+
+                    <form id="formHapus" method="POST">
+                        @csrf
+                        @method('DELETE')
+
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
+                                Batal
+                            </button>
+
+                            <button type="submit" class="btn btn-konfirmasi-hapus px-4">
+                                <i class="bi bi-trash me-1"></i>
+                                Hapus
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const modalHapus = document.getElementById('modalHapus');
+
+        modalHapus.addEventListener('show.bs.modal', function (event) {
+            const tombol = event.relatedTarget;
+
+            const url = tombol.getAttribute('data-url');
+            const nama = tombol.getAttribute('data-nama');
+
+            document.getElementById('formHapus').action = url;
+            document.getElementById('namaBarangHapus').textContent = nama;
+        });
+    </script>
 
 </body>
 

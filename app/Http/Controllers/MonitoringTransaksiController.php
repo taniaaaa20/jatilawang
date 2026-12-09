@@ -28,13 +28,11 @@ class MonitoringTransaksiController extends Controller
             return $redirect;
         }
 
-        // Mengambil seluruh data transaksi
         $data_transaksi = DB::table('sewa as s')
             ->join('customer as c', 's.id_customer', '=', 'c.id_customer')
             ->leftJoin('pegawai as p', 's.id_pegawai', '=', 'p.id_pegawai')
             ->leftJoin('detail_sewa as ds', 's.no_nota', '=', 'ds.no_nota')
             ->leftJoin('barang as b', 'ds.id_barang', '=', 'b.id_barang')
-
             ->select(
                 's.no_nota',
                 's.id_pegawai',
@@ -49,7 +47,6 @@ class MonitoringTransaksiController extends Controller
                 'c.nama_customer',
                 'c.noHP_customer',
                 'p.nama_pegawai',
-
                 DB::raw("
                     GROUP_CONCAT(
                         CONCAT(
@@ -62,7 +59,6 @@ class MonitoringTransaksiController extends Controller
                     ) AS daftar_barang
                 ")
             )
-
             ->groupBy(
                 's.no_nota',
                 's.id_pegawai',
@@ -78,36 +74,32 @@ class MonitoringTransaksiController extends Controller
                 'c.noHP_customer',
                 'p.nama_pegawai'
             )
-
-            ->orderByDesc('s.tanggal_sewa')
+            ->orderBy('s.no_nota', 'asc')
             ->get();
 
-        // Menghitung lama sewa dan menentukan status
+        // Menentukan lama dan status transaksi
         foreach ($data_transaksi as $transaksi) {
 
-            $transaksi->lama_sewa = Carbon::parse(
-                $transaksi->tanggal_sewa
-            )->diffInDays(
-                Carbon::parse($transaksi->tanggal_kembali)
+            $transaksi->lama_sewa = max(
+                1,
+                Carbon::parse($transaksi->tanggal_sewa)
+                    ->diffInDays(
+                        Carbon::parse($transaksi->tanggal_kembali)
+                    )
             );
 
             if ($transaksi->tanggal_dikembalikan) {
-
                 $transaksi->status_tampilan = 'Dikembalikan';
-
             } elseif (
                 $transaksi->tanggal_kembali < now()->toDateString()
             ) {
-
                 $transaksi->status_tampilan = 'Terlambat';
-
             } else {
-
                 $transaksi->status_tampilan = 'Dipinjam';
             }
         }
 
-        // Menghitung ringkasan transaksi
+        // Ringkasan transaksi
         $total_transaksi = $data_transaksi->count();
 
         $transaksi_aktif = $data_transaksi
@@ -128,6 +120,60 @@ class MonitoringTransaksiController extends Controller
             'transaksi_aktif',
             'transaksi_terlambat',
             'transaksi_selesai'
+        ));
+    }
+
+    // Menampilkan nota khusus pemilik
+    public function nota($noNota)
+    {
+        if ($redirect = $this->cekPemilik()) {
+            return $redirect;
+        }
+
+        $transaksi = DB::table('sewa as s')
+            ->join('customer as c', 's.id_customer', '=', 'c.id_customer')
+            ->leftJoin('pegawai as p', 's.id_pegawai', '=', 'p.id_pegawai')
+            ->where('s.no_nota', $noNota)
+            ->select(
+                's.*',
+                'c.nama_customer',
+                'c.noHP_customer',
+                'p.nama_pegawai'
+            )
+            ->first();
+
+        if (!$transaksi) {
+            abort(404, 'Transaksi tidak ditemukan.');
+        }
+
+        // Nota hanya tersedia setelah barang dikembalikan
+        if (!$transaksi->tanggal_dikembalikan) {
+            return redirect()->route('pemilik.transaksi.index')
+                ->with('error', 'Nota hanya tersedia setelah barang dikembalikan.');
+        }
+
+        $detail = DB::table('detail_sewa as ds')
+            ->join('barang as b', 'ds.id_barang', '=', 'b.id_barang')
+            ->where('ds.no_nota', $noNota)
+            ->select(
+                'ds.*',
+                'b.nama_barang',
+                'b.harga'
+            )
+            ->get();
+
+        $lama_sewa = max(
+            1,
+            Carbon::parse($transaksi->tanggal_sewa)
+                ->diffInDays(
+                    Carbon::parse($transaksi->tanggal_kembali)
+                )
+        );
+
+        return view('pemilik.transaksi.nota', compact(
+            'transaksi',
+            'detail',
+            'lama_sewa'
         ));
     }
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -68,7 +67,7 @@ class CustomerController extends Controller
                 'c.nama_customer',
                 'c.noHP_customer'
             )
-            ->orderBy('c.nama_customer')
+            ->orderByRaw('CAST(SUBSTRING(c.id_customer, 5) AS UNSIGNED) ASC')
             ->get();
 
         return view('customer.index', compact('data_customer'));
@@ -84,28 +83,51 @@ class CustomerController extends Controller
         }
 
         $request->validate([
-            'id_customer' => [
-                'required',
-                'digits:16',
-                Rule::unique('customer', 'id_customer'),
-            ],
             'nama_customer' => 'required|string|max:50',
             'noHP_customer' => 'required|string|max:15',
         ], [
-            'id_customer.required' => 'Nomor KTP wajib diisi.',
-            'id_customer.digits' => 'Nomor KTP harus terdiri dari 16 digit.',
-            'id_customer.unique' => 'Nomor KTP sudah terdaftar.',
             'nama_customer.required' => 'Nama pelanggan wajib diisi.',
             'nama_customer.max' => 'Nama pelanggan maksimal 50 karakter.',
             'noHP_customer.required' => 'Nomor HP wajib diisi.',
             'noHP_customer.max' => 'Nomor HP maksimal 15 karakter.',
         ]);
 
-        DB::table('customer')->insert([
-            'id_customer' => $request->id_customer,
-            'nama_customer' => $request->nama_customer,
-            'noHP_customer' => $request->noHP_customer,
-        ]);
+        DB::transaction(function () use ($request) {
+
+            // Mengunci nomor urut agar tidak digunakan bersamaan
+            $sequence = DB::table('customer_id_sequence')
+                ->where('id', 1)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$sequence) {
+                throw new \Exception('Data nomor urut customer belum tersedia.');
+            }
+
+            // Membuat ID customer otomatis
+            $nomor = $sequence->next_number;
+
+            $id_customer = 'CUST' . str_pad(
+                $nomor,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            // Menyimpan data customer
+            DB::table('customer')->insert([
+                'id_customer' => $id_customer,
+                'nama_customer' => $request->nama_customer,
+                'noHP_customer' => $request->noHP_customer,
+            ]);
+
+            // Menyiapkan nomor berikutnya
+            DB::table('customer_id_sequence')
+                ->where('id', 1)
+                ->update([
+                    'next_number' => $nomor + 1
+                ]);
+        });
 
         return redirect()->route('customer.index')
             ->with('success', 'Pelanggan berhasil ditambahkan.');

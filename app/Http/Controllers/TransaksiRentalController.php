@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 
 class TransaksiRentalController extends Controller
 {
@@ -89,16 +90,25 @@ class TransaksiRentalController extends Controller
                 'c.nama_customer',
                 'c.noHP_customer'
             )
-            ->orderByDesc('s.tanggal_sewa')
+            ->orderBy('s.no_nota', 'asc')
             ->get();
 
         foreach ($data_transaksi as $transaksi) {
+
             if ($transaksi->tanggal_dikembalikan) {
                 $transaksi->status_tampilan = 'Dikembalikan';
-            } elseif ($transaksi->tanggal_kembali < now()->toDateString()) {
-                $transaksi->status_tampilan = 'Terlambat';
+
             } else {
-                $transaksi->status_tampilan = 'Dipinjam';
+                $batasKembali = Carbon::parse(
+                    $transaksi->tanggal_kembali,
+                    'Asia/Jakarta'
+                )->setTime(20, 0, 0);
+
+                if (Carbon::now('Asia/Jakarta')->greaterThan($batasKembali)) {
+                    $transaksi->status_tampilan = 'Terlambat';
+                } else {
+                    $transaksi->status_tampilan = 'Dipinjam';
+                }
             }
         }
 
@@ -238,7 +248,7 @@ class TransaksiRentalController extends Controller
         }
     }
 
-    // Proses pengembalian barang
+    // Proses pengembalian barang dan menghitung denda
     public function kembalikan($noNota)
     {
         if ($redirect = $this->cekLogin()) {
@@ -265,6 +275,60 @@ class TransaksiRentalController extends Controller
                     );
                 }
 
+                // Waktu pengembalian berdasarkan WIB
+                $waktuPengembalian = Carbon::now('Asia/Jakarta');
+
+                // Batas maksimal pengembalian pukul 20.00 WIB
+                $batasKembali = Carbon::parse(
+                    $sewa->tanggal_kembali,
+                    'Asia/Jakarta'
+                )->setTime(20, 0, 0);
+
+                $jumlahMalamTerlambat = 0;
+
+                // Mengecek apakah pengembalian melewati batas
+                if ($waktuPengembalian->greaterThan($batasKembali)) {
+
+                    $selisihHari = (int) $batasKembali
+                        ->copy()
+                        ->startOfDay()
+                        ->diffInDays(
+                            $waktuPengembalian->copy()->startOfDay()
+                        );
+
+                    $melewatiJamBatas =
+                        $waktuPengembalian->format('H:i:s') > '20:00:00';
+
+                    $jumlahMalamTerlambat = max(
+                        1,
+                        $selisihHari + ($melewatiJamBatas ? 1 : 0)
+                    );
+                }
+
+                // Menghitung total denda berdasarkan harga sewa barang
+                $totalDenda = 0;
+
+                if ($jumlahMalamTerlambat > 0) {
+
+                    $detailDenda = DB::table('detail_sewa as ds')
+                        ->join('barang as b', 'ds.id_barang', '=', 'b.id_barang')
+                        ->where('ds.no_nota', $noNota)
+                        ->select(
+                            'ds.jumlah_barang',
+                            'b.harga'
+                        )
+                        ->get();
+
+                    foreach ($detailDenda as $item) {
+
+                        $totalDenda +=
+                            (float) $item->harga *
+                            (int) $item->jumlah_barang *
+                            $jumlahMalamTerlambat;
+                    }
+                }
+
+                // Mengambil detail barang untuk mengembalikan stok
                 $detail = DB::table('detail_sewa')
                     ->where('no_nota', $noNota)
                     ->get();
@@ -275,16 +339,18 @@ class TransaksiRentalController extends Controller
                         ->increment('stok', $item->jumlah_barang);
                 }
 
+                // Menyimpan tanggal pengembalian dan total denda
                 DB::table('sewa')
                     ->where('no_nota', $noNota)
                     ->update([
-                        'tanggal_dikembalikan' => now()->toDateString(),
+                        'tanggal_dikembalikan' => $waktuPengembalian->toDateString(),
+                        'denda' => $totalDenda,
                         'status' => 'Dikembalikan',
                     ]);
             });
 
             return redirect()->route('transaksi.index')
-                ->with('success', 'Pengembalian barang berhasil dicatat.');
+                ->with('success', 'Pengembalian barang berhasil dicatat dan denda telah dihitung.');
 
         } catch (\Throwable $e) {
 

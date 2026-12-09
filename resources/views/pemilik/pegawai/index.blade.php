@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -111,6 +112,69 @@
             color: #7b867e;
             font-size: 14px;
             margin-bottom: 25px;
+        }
+
+        /* NOTIFIKASI */
+        .custom-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success-custom {
+            background: #eaf5ec;
+            color: #285b35;
+            border-color: #cce6d1;
+        }
+
+        .alert-danger-custom {
+            background: #fceeee;
+            color: #a83232;
+            border-color: #f2cccc;
+        }
+
+        .alert-warning-custom {
+            background: #fff7e5;
+            color: #856404;
+            border-color: #f3e2b5;
+        }
+
+        .alert-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-content strong {
+            margin-right: 4px;
+        }
+
+        .btn-tutup {
+            border: none;
+            background: transparent;
+            color: inherit;
+            opacity: .65;
+            font-size: 14px;
+            padding: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-tutup:hover {
+            opacity: 1;
+        }
+
+        .custom-alert ul {
+            padding-left: 20px;
+            margin: 5px 0 0;
         }
 
         /* HEADER DAFTAR PEGAWAI */
@@ -270,6 +334,85 @@
             margin-bottom: 8px;
         }
 
+        /* MODAL KONFIRMASI HAPUS */
+        .modal-konfirmasi .modal-dialog {
+            max-width: 380px;
+        }
+
+        .modal-konfirmasi .modal-content {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+        }
+
+        .modal-konfirmasi .modal-body {
+            padding: 28px 24px 18px;
+            text-align: center;
+        }
+
+        .icon-konfirmasi {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #fceeee;
+            color: #943530;
+            font-size: 26px;
+        }
+
+        .judul-konfirmasi {
+            font-size: 17px;
+            font-weight: 600;
+            color: #303b2d;
+            margin-bottom: 8px;
+        }
+
+        .deskripsi-konfirmasi {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .modal-konfirmasi .modal-footer {
+            border-top: none;
+            padding: 8px 24px 22px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-konfirmasi .modal-footer .btn {
+            flex: 1;
+            font-size: 12px;
+            padding: 9px;
+            border-radius: 7px;
+        }
+
+        .btn-batal {
+            background: #f1f2ef;
+            color: #555;
+            border: 1px solid #e2e4df;
+        }
+
+        .btn-batal:hover {
+            background: #e5e7e2;
+            color: #333;
+        }
+
+        .btn-konfirmasi-hapus {
+            background: #943530;
+            color: white;
+            border: 1px solid #943530;
+        }
+
+        .btn-konfirmasi-hapus:hover {
+            background: #762722;
+            color: white;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 900px) {
             .main-content {
@@ -331,6 +474,70 @@
             </a>
         </div>
 
+        {{-- NOTIFIKASI BERHASIL --}}
+        @if (session('success'))
+            <div class="custom-alert alert-success-custom" role="alert">
+                <i class="bi bi-check-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Berhasil!</strong>
+                    {{ session('success') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        @endif
+
+        {{-- NOTIFIKASI GAGAL --}}
+        @if (session('error'))
+            <div class="custom-alert alert-danger-custom" role="alert">
+                <i class="bi bi-x-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Gagal!</strong>
+                    {{ session('error') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        @endif
+
+        {{-- NOTIFIKASI PERINGATAN --}}
+        @if (session('warning'))
+            <div class="custom-alert alert-warning-custom" role="alert">
+                <i class="bi bi-exclamation-triangle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Perhatian!</strong>
+                    {{ session('warning') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        @endif
+
+        {{-- NOTIFIKASI VALIDASI --}}
+        @if ($errors->any())
+            <div class="custom-alert alert-danger-custom" role="alert">
+                <i class="bi bi-exclamation-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Periksa kembali data!</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        @endif
+
         {{-- DAFTAR PEGAWAI --}}
         <section class="table-card">
 
@@ -380,18 +587,19 @@
                                 <td>
                                     <div class="action-buttons">
                                         <a href="{{ url('/pemilik/pegawai/' . $pegawai->id_pegawai . '/edit') }}"
-                                           class="btn-edit">
+                                            class="btn-edit">
                                             <i class="bi bi-pencil-square"></i>
                                             Edit
                                         </a>
 
-                                        <form action="{{ url('/pemilik/pegawai/' . $pegawai->id_pegawai) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus data pegawai ini?');">
+                                        <form id="formHapus-{{ $loop->index }}"
+                                            action="{{ url('/pemilik/pegawai/' . $pegawai->id_pegawai) }}"
+                                            method="POST">
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit" class="btn-hapus">
+                                            <button type="button" class="btn-hapus"
+                                                onclick="bukaModalHapus('formHapus-{{ $loop->index }}')">
                                                 <i class="bi bi-trash"></i>
                                                 Hapus
                                             </button>
@@ -415,7 +623,64 @@
 
     </main>
 
+    {{-- MODAL KONFIRMASI HAPUS --}}
+    <div class="modal fade modal-konfirmasi" id="modalHapus"
+        tabindex="-1" aria-labelledby="judulModalHapus" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-body">
+                    <div class="icon-konfirmasi">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+
+                    <h5 class="judul-konfirmasi" id="judulModalHapus">
+                        Hapus Pegawai?
+                    </h5>
+
+                    <p class="deskripsi-konfirmasi">
+                        Yakin ingin menghapus data pegawai ini?
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-batal"
+                        data-bs-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="button" class="btn btn-konfirmasi-hapus"
+                        id="btnKonfirmasiHapus">
+                        Ya, Hapus
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let formHapusAktif = null;
+
+        function bukaModalHapus(formId) {
+            formHapusAktif = document.getElementById(formId);
+
+            const modal = new bootstrap.Modal(
+                document.getElementById('modalHapus')
+            );
+
+            modal.show();
+        }
+
+        document.getElementById('btnKonfirmasiHapus').addEventListener('click', function () {
+            if (formHapusAktif) {
+                formHapusAktif.submit();
+            }
+        });
+    </script>
 
 </body>
 </html>

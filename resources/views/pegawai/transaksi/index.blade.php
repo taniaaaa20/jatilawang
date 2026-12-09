@@ -9,7 +9,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -74,6 +73,69 @@
             border-color: #24452c;
         }
 
+        /* Notifikasi */
+        .custom-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success-custom {
+            background: #eaf5ec;
+            color: #285b35;
+            border-color: #cce6d1;
+        }
+
+        .alert-danger-custom {
+            background: #fceeee;
+            color: #a83232;
+            border-color: #f2cccc;
+        }
+
+        .alert-warning-custom {
+            background: #fff7e5;
+            color: #856404;
+            border-color: #f3e2b5;
+        }
+
+        .alert-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-content strong {
+            margin-right: 4px;
+        }
+
+        .btn-tutup {
+            border: none;
+            background: transparent;
+            color: inherit;
+            opacity: .65;
+            font-size: 14px;
+            padding: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-tutup:hover {
+            opacity: 1;
+        }
+
+        .custom-alert ul {
+            padding-left: 20px;
+            margin: 5px 0 0;
+        }
+
         .item-row {
             padding: 14px 0;
             border-bottom: 1px solid #eee;
@@ -119,6 +181,85 @@
             padding: 6px;
         }
 
+        /* Modal Konfirmasi Pengembalian */
+        .modal-konfirmasi .modal-dialog {
+            max-width: 380px;
+        }
+
+        .modal-konfirmasi .modal-content {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+        }
+
+        .modal-konfirmasi .modal-body {
+            padding: 28px 24px 18px;
+            text-align: center;
+        }
+
+        .icon-konfirmasi {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e8f1e8;
+            color: #2f5738;
+            font-size: 26px;
+        }
+
+        .judul-konfirmasi {
+            font-size: 17px;
+            font-weight: 600;
+            color: #303b2d;
+            margin-bottom: 8px;
+        }
+
+        .deskripsi-konfirmasi {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .modal-konfirmasi .modal-footer {
+            border-top: none;
+            padding: 8px 24px 22px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-konfirmasi .modal-footer .btn {
+            flex: 1;
+            font-size: 12px;
+            padding: 9px;
+            border-radius: 7px;
+        }
+
+        .btn-batal {
+            background: #f1f2ef;
+            color: #555;
+            border: 1px solid #e2e4df;
+        }
+
+        .btn-batal:hover {
+            background: #e5e7e2;
+            color: #333;
+        }
+
+        .btn-konfirmasi {
+            background: #2f5738;
+            color: white;
+            border: 1px solid #2f5738;
+        }
+
+        .btn-konfirmasi:hover {
+            background: #24452c;
+            color: white;
+        }
+
         @media (max-width: 768px) {
             .main {
                 margin-left: 0;
@@ -142,21 +283,67 @@
             </p>
         </div>
 
+        {{-- Notifikasi berhasil --}}
         @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="custom-alert alert-success-custom" role="alert">
+                <i class="bi bi-check-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Berhasil!</strong>
+                    {{ session('success') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
         @endif
 
+        {{-- Notifikasi gagal --}}
         @if (session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
+            <div class="custom-alert alert-danger-custom" role="alert">
+                <i class="bi bi-x-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Gagal!</strong>
+                    {{ session('error') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
         @endif
 
+        {{-- Notifikasi peringatan --}}
+        @if (session('warning'))
+            <div class="custom-alert alert-warning-custom" role="alert">
+                <i class="bi bi-exclamation-triangle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Perhatian!</strong>
+                    {{ session('warning') }}
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        @endif
+
+        {{-- Notifikasi validasi --}}
         @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <div class="custom-alert alert-danger-custom" role="alert">
+                <i class="bi bi-exclamation-circle-fill alert-icon"></i>
+                <div class="alert-content">
+                    <strong>Periksa kembali data transaksi!</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <button type="button" class="btn-tutup"
+                    onclick="this.parentElement.remove()" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </div>
         @endif
 
@@ -190,19 +377,19 @@
                         <div class="col-md-6">
                             <label class="form-label">Tanggal Sewa</label>
                             <input type="date" name="tanggal_sewa"
-                                   class="form-control"
-                                   min="{{ now()->toDateString() }}"
-                                   value="{{ old('tanggal_sewa', date('Y-m-d')) }}"
-                                   required>
+                                class="form-control"
+                                min="{{ now()->toDateString() }}"
+                                value="{{ old('tanggal_sewa', date('Y-m-d')) }}"
+                                required>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Lama Sewa</label>
                             <div class="input-group">
                                 <input type="number" name="lama_sewa"
-                                       class="form-control"
-                                       min="1" value="{{ old('lama_sewa', 1) }}"
-                                       required>
+                                    class="form-control"
+                                    min="1" value="{{ old('lama_sewa', 1) }}"
+                                    required>
                                 <span class="input-group-text">hari</span>
                             </div>
                         </div>
@@ -210,9 +397,9 @@
                         <div class="col-md-6">
                             <label class="form-label">Tujuan Penyewaan</label>
                             <input type="text" name="tujuan"
-                                   class="form-control" maxlength="50"
-                                   placeholder="Contoh: Gunung Lawu"
-                                   value="{{ old('tujuan') }}" required>
+                                class="form-control" maxlength="50"
+                                placeholder="Contoh: Gunung Lawu"
+                                value="{{ old('tujuan') }}" required>
                         </div>
                     </div>
 
@@ -248,15 +435,15 @@
                             <div class="col-md-2 col-8">
                                 <label class="form-label">Jumlah</label>
                                 <input type="number" name="jumlah[]" class="form-control"
-                                       placeholder="Qty" min="1"
-                                       value="{{ old('jumlah.0') }}" required>
+                                    placeholder="Qty" min="1"
+                                    value="{{ old('jumlah.0') }}" required>
                             </div>
 
                             <div class="col-md-1 col-4">
                                 <label class="form-label d-none d-md-block">&nbsp;</label>
                                 <button type="button"
-                                        class="btn btn-outline-danger remove-item w-100"
-                                        title="Hapus barang">
+                                    class="btn btn-outline-danger remove-item w-100"
+                                    title="Hapus barang">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
@@ -336,15 +523,18 @@
                                         <div class="action-group">
                                             @if ($row->tanggal_dikembalikan)
                                                 <a href="{{ route('transaksi.nota', $row->no_nota) }}"
-                                                   class="btn btn-success btn-sm">
+                                                    class="btn btn-success btn-sm">
                                                     <i class="bi bi-receipt"></i> Nota
                                                 </a>
                                             @else
-                                                <form action="{{ route('transaksi.kembalikan', $row->no_nota) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Catat pengembalian semua barang pada transaksi ini?')">
+                                                <form id="formKembalikan-{{ $loop->index }}"
+                                                    action="{{ route('transaksi.kembalikan', $row->no_nota) }}"
+                                                    method="POST">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-warning btn-sm">
+
+                                                    <button type="button"
+                                                        class="btn btn-warning btn-sm"
+                                                        onclick="bukaModalKembalikan('formKembalikan-{{ $loop->index }}')">
                                                         <i class="bi bi-arrow-return-left"></i>
                                                         Kembalikan
                                                     </button>
@@ -367,10 +557,66 @@
         </div>
     </div>
 
+    {{-- Modal Konfirmasi Pengembalian --}}
+    <div class="modal fade modal-konfirmasi" id="modalKembalikan"
+        tabindex="-1" aria-labelledby="judulModalKembalikan" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-body">
+                    <div class="icon-konfirmasi">
+                        <i class="bi bi-arrow-return-left"></i>
+                    </div>
+
+                    <h5 class="judul-konfirmasi" id="judulModalKembalikan">
+                        Kembalikan Barang?
+                    </h5>
+
+                    <p class="deskripsi-konfirmasi">
+                        Yakin ingin menyelesaikan pengembalian transaksi ini?
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-batal"
+                        data-bs-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="button" class="btn btn-konfirmasi"
+                        id="btnKonfirmasiKembalikan">
+                        Kembalikan
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        let formKembalikanAktif = null;
+
+        function bukaModalKembalikan(formId) {
+            formKembalikanAktif = document.getElementById(formId);
+
+            const modal = new bootstrap.Modal(
+                document.getElementById('modalKembalikan')
+            );
+
+            modal.show();
+        }
+
+        document.getElementById('btnKonfirmasiKembalikan').addEventListener('click', function () {
+            if (formKembalikanAktif) {
+                formKembalikanAktif.submit();
+            }
+        });
+
         function initSelect2(scope) {
             $(scope).find('.barang-select').select2({
                 width: '100%',
