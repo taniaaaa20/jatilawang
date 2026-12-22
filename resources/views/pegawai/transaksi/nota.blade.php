@@ -92,13 +92,22 @@
             @endforeach
         </tbody>
         <tfoot>
+            @php
+                $totalSewa = (float) $transaksi->total_transaksi;
+                $totalKeseluruhan = max(
+                    $totalSewa,
+                    (float) $transaksi->denda
+                );
+                $dendaKeterlambatan = $totalKeseluruhan - $totalSewa;
+            @endphp
+
             <tr>
-                <th colspan="3" class="text-end">Total Transaksi</th>
-                <th>Rp {{ number_format($transaksi->total_transaksi, 0, ',', '.') }}</th>
+                <th colspan="3" class="text-end">Denda Keterlambatan</th>
+                <th>Rp {{ number_format($dendaKeterlambatan, 0, ',', '.') }}</th>
             </tr>
             <tr>
-                <th colspan="3" class="text-end">Denda</th>
-                <th>Rp {{ number_format($transaksi->denda, 0, ',', '.') }}</th>
+                <th colspan="3" class="text-end">Total Transaksi</th>
+                <th>Rp {{ number_format($totalKeseluruhan, 0, ',', '.') }}</th>
             </tr>
         </tfoot>
     </table>
