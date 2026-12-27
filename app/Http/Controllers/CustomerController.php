@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
@@ -14,6 +13,10 @@ class CustomerController extends Controller
         $kategoriList = [
             'Tenda',
             'Carrier',
+            'Sepatu',
+            'Jaket',
+            'Matras',
+            'Trekking Pole',
             'Peralatan Masak',
             'Peralatan Tidur',
             'Peralatan Tracking',
@@ -93,8 +96,6 @@ class CustomerController extends Controller
         ]);
 
         DB::transaction(function () use ($request) {
-
-            // Mengunci nomor urut agar tidak digunakan bersamaan
             $sequence = DB::table('customer_id_sequence')
                 ->where('id', 1)
                 ->lockForUpdate()
@@ -104,7 +105,6 @@ class CustomerController extends Controller
                 throw new \Exception('Data nomor urut customer belum tersedia.');
             }
 
-            // Membuat ID customer otomatis
             $nomor = $sequence->next_number;
 
             $id_customer = 'CUST' . str_pad(
@@ -114,14 +114,12 @@ class CustomerController extends Controller
                 STR_PAD_LEFT
             );
 
-            // Menyimpan data customer
             DB::table('customer')->insert([
                 'id_customer' => $id_customer,
                 'nama_customer' => $request->nama_customer,
                 'noHP_customer' => $request->noHP_customer,
             ]);
 
-            // Menyiapkan nomor berikutnya
             DB::table('customer_id_sequence')
                 ->where('id', 1)
                 ->update([

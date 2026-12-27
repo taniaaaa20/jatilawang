@@ -100,8 +100,6 @@
         transform: translateY(-4px);
     }
 
-
-
     .product-img {
         display: block;
         width: 85%;
@@ -110,9 +108,6 @@
         object-fit: contain;
         background: #ffffff;
     }
-
-
-
 
     .product-info {
         padding: 18px;
@@ -226,6 +221,11 @@
             $daftarKategori = [
             'Tenda' => 'bi-house-door-fill',
             'Carrier' => 'bi-backpack-fill',
+            'Sepatu' => 'bi-person-walking',
+            'Jaket' => 'bi-cloud-fill',
+            'Matras' => 'bi-moon-stars-fill',
+            'Trekking Pole' => 'bi-signpost-split-fill',
+            'Alat Masak' => 'bi-cup-hot-fill',
             'Peralatan Masak' => 'bi-cup-hot-fill',
             'Peralatan Tidur' => 'bi-moon-stars-fill',
             'Peralatan Tracking' => 'bi-signpost-split-fill',
@@ -237,7 +237,7 @@
             @endphp
 
             <div id="daftarProduk">
-                @forelse ($daftarKategori as $namaKategori => $ikon)
+                @foreach ($daftarKategori as $namaKategori => $ikon)
                 @php
                 $barangKategori = $barangPerKategori->get(
                 $namaKategori,
@@ -304,13 +304,13 @@
                     </div>
                 </div>
                 @endif
-                @empty
-                <div class="col-12">
-                    <div class="alert alert-light">
-                        Belum ada data barang yang tersedia.
-                    </div>
+                @endforeach
+
+                @if ($dataBarang->isEmpty())
+                <div class="alert alert-light">
+                    Belum ada data barang yang tersedia.
                 </div>
-                @endforelse
+                @endif
             </div>
 
             <p id="tidakDitemukan" class="text-center mt-4 d-none">
@@ -329,6 +329,7 @@
         const kategori = document.getElementById('kategori').value;
         const produk = document.querySelectorAll('.item-produk');
         const bagianKategori = document.querySelectorAll('.kategori-produk');
+
         let jumlahTampil = 0;
 
         produk.forEach(function(item) {
